@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keldrin Watchdog — no act without proof</title>
+<meta name="description" content="Financial watchdog for tokenized stocks on Base: checks keldrin verified facts before any agent acts, pauses with evidence. Not trading advice.">
+<style>
+:root{--bg:#0b1020;--card:#151c33;--line:#2a3557;--ink:#e8ecf8;--mut:#9aa7c7;--gold:#f5c542;--ok:#3ddc97;--pause:#f5c542}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:24px}
+main{max-width:920px;margin:auto}h1{margin:.2em 0}.sub{color:var(--mut);line-height:1.55}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+button{background:var(--gold);border:0;padding:10px 16px;border-radius:9px;font-weight:700;cursor:pointer;color:#141414}
+button.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.55;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;background:#10172c;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--gold);color:#141414;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.verdict{font-size:1.25rem;font-weight:800;letter-spacing:.02em}
+.ok{color:var(--ok)}.pause{color:var(--pause)}
+.flag{border-left:4px solid var(--gold);padding:8px 12px;margin:8px 0;background:#10172c;border-radius:0 8px 8px 0}
+pre{white-space:pre-wrap;word-break:break-word;font-size:.82rem;color:var(--mut)}
+small,.mut{color:var(--mut)}code{color:var(--gold)}a{color:#8ab4ff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}.kv dt{color:var(--mut)}.kv dd{margin:0}
+</style></head><body><main>
+<h1>🛡️ Keldrin Watchdog</h1>
+<p class="sub">A financial watchdog for tokenized stocks on Base. Before any agent acts, it checks
+<a href="https://usekeldrin.co">keldrin</a>'s verified facts — identity, issuance, official NAV,
+DEX-vs-NAV, market session, corporate actions — and <b>pauses with evidence</b> when a check fails,
+needs review, or is unknown. Unknown never means fine.
+<b>Not trading advice. It never says a trade is safe. No wallet, no execution.</b></p>
+
+<div class="card">
+  <div><b>Watchlist</b> <small>(contracts verified via keldrin <code>/v1/assets</code>)</small></div>
+  <div class="chips" id="chips" role="group" aria-label="Watchlist"></div>
+  <button id="run">Run watchdog</button>
+  <button id="export" class="secondary" disabled>Export evidence JSON</button>
+  <small>Live calls tagged <code>x-keldrin-client: vajra-keldrin-watchdog</code> · 3 calls per asset, no inflation</small>
+  <div id="status" class="mut" style="margin-top:10px">Pick assets, then run — evidence appears below.</div>
+</div>
+<div class="grid" id="out"></div>
+<p><small>Verdict <b class="ok">PROOF_OK</b> only when keldrin status is <code>all_checks_passed</code>
+with zero fail/review/unknown checks. Otherwise <b class="pause">PAUSE_AND_EXPLAIN</b> with each flag's
+reason code and evidence, exportable as a re-checkable JSON bundle.</small></p>
+<script>
+const H={"x-keldrin-client":"vajra-keldrin-watchdog"};
+const WATCHLIST=[
+ {symbol:"NVDAc",name:"NVIDIA Corporation",contract:"0xb20000000000000000000078ee7ce2fE4908108C"},
+ {symbol:"AAPLc",name:"Apple Inc.",contract:"0xb200000000000000000000C2e324d24d7eEcd1fb"},
+ {symbol:"MSFTc",name:"Microsoft Corporation",contract:"0xB200000000000000000000Ab99cFa739E253872B"},
+ {symbol:"TSLAc",name:"Tesla Inc.",contract:"0xb2000000000000000000001e800a7f5189430cD0"},
+ {symbol:"AMZNc",name:"Amazon.com Inc.",contract:"0xb200000000000000000000d9192b6B456483C2E8"}];
+const selected=new Set(["NVDAc","AAPLc","MSFTc"]);
+const chips=document.getElementById("chips");
+for(const t of WATCHLIST){
+  const b=document.createElement("button");b.className="chip";b.textContent=t.symbol;
+  b.setAttribute("aria-pressed",selected.has(t.symbol));
+  b.onclick=()=>{selected.has(t.symbol)?selected.delete(t.symbol):selected.add(t.symbol);
+    b.setAttribute("aria-pressed",selected.has(t.symbol))};
+  chips.appendChild(b);
+}
+let lastBundle=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function checkToken(t){
+  const get=p=>fetch(`https://usekeldrin.co/v1/assets/${t.contract}/${p}`,{headers:H})
+    .then(r=>{if(!r.ok)throw new Error(p+" HTTP "+r.status);return r.json()});
+  const [check,ctx,actions]=await Promise.all([get("check"),get("market-context"),get("corporate-actions")]);
+  const d=check.data||check,m=ctx.data||ctx;
+  const checks=d.checks||[];
+  const flags=checks.filter(c=>["fail","review","unknown"].includes(c.result));
+  const verdict=d.status==="all_checks_passed"&&checks.length&&!flags.length?"PROOF_OK":"PAUSE_AND_EXPLAIN";
+  const a=actions?.data?.upcoming?.[0];
+  return {symbol:t.symbol,name:t.name,contract:t.contract,verdict,status:d.status||"unknown",
+    checks:`${checks.filter(c=>c.result==="pass").length}/${checks.length} passed`,
+    flags:flags.map(f=>({name:f.name||f.id,result:f.result,code:f.code??null,evidence:f.evidence??null})),
+    nav:m.nav?.nav??"unknown",nav_round:m.nav?.round_id??"unknown",
+    staleness:m.staleness?.state??"unknown",dex_vs_nav_pct:m.dex_vs_nav_pct??m.gap_pct??"unknown",
+    next_corporate_action:a?{type:a.event_type,expected:a.expected_adjustment_date,status:a.status,sec_filing_url:a.sec_filing_url||null}:"none_upcoming_reported",
+    observed_at:new Date().toISOString()};
+}
+function render(r){
+  const ok=r.verdict==="PROOF_OK";
+  const flags=r.flags.length?r.flags.map(f=>
+    `<div class="flag"><b>${esc(f.name)}</b> — ${esc(f.result)} (${esc(f.code||"")})<pre>${esc(JSON.stringify(f.evidence??{},null,2))}</pre></div>`).join("")
+    :"<p class='mut'>No flags. Still not trading advice.</p>";
+  const act=typeof r.next_corporate_action==="object"
+    ?`${esc(r.next_corporate_action.type)} · ${esc(r.next_corporate_action.expected||"")} · ${esc(r.next_corporate_action.status)}`
+    :esc(r.next_corporate_action);
+  return `<section class="card"><div class="verdict ${ok?"ok":"pause"}">${ok?"✅ PROOF OK":"⏸ PAUSE AND EXPLAIN"}</div>
+   <h3 style="margin:.4em 0">${esc(r.symbol)} <small>${esc(r.name||"")}</small></h3>
+   <dl class="kv"><dt>Status</dt><dd>${esc(r.status)}</dd><dt>Checks</dt><dd>${esc(r.checks)}</dd>
+   <dt>Official NAV</dt><dd>${esc(r.nav)}</dd><dt>NAV round</dt><dd>${esc(r.nav_round)}</dd>
+   <dt>Staleness</dt><dd>${esc(r.staleness)}</dd><dt>DEX vs NAV %</dt><dd>${esc(r.dex_vs_nav_pct)}</dd>
+   <dt>Next corp. action</dt><dd>${act}</dd><dt>Observed</dt><dd>${esc(r.observed_at)}</dd></dl>${flags}</section>`;
+}
+document.getElementById("run").onclick=async()=>{
+  const run=document.getElementById("run"),status=document.getElementById("status"),out=document.getElementById("out");
+  const tokens=WATCHLIST.filter(t=>selected.has(t.symbol));
+  if(!tokens.length){status.textContent="Select at least one asset.";return}
+  run.disabled=true;status.textContent=`Checking ${tokens.map(t=>t.symbol).join(", ")}…`;out.innerHTML="";
+  try{
+    const results=[];
+    for(const t of tokens)results.push(await checkToken(t)); // sequential: modest rate
+    lastBundle={schema:"keldrin-watchdog/evidence@1",client:"vajra-keldrin-watchdog",
+      source:"https://usekeldrin.co",observed_at:new Date().toISOString(),
+      disclaimer:"Facts with evidence from keldrin. Not trading advice; PROOF_OK means documented checks passed at observation time, never that a trade is safe.",
+      summary:{assets:results.length,proof_ok:results.filter(r=>r.verdict==="PROOF_OK").length,
+        pause_and_explain:results.filter(r=>r.verdict!=="PROOF_OK").length},results};
+    out.innerHTML=results.map(render).join("");
+    status.textContent=`Done: ${lastBundle.summary.proof_ok} PROOF_OK, ${lastBundle.summary.pause_and_explain} PAUSE_AND_EXPLAIN.`;
+    document.getElementById("export").disabled=false;
+  }catch(e){status.textContent="Error: "+e.message}
+  run.disabled=false;
+};
+document.getElementById("export").onclick=()=>{
+  if(!lastBundle)return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(lastBundle,null,2)],{type:"application/json"}));
+  a.download="keldrin-watchdog-evidence.json";a.click();URL.revokeObjectURL(a.href);
+};
+</script></main></body></html>

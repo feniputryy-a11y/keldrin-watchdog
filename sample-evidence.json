@@ -1,0 +1,180 @@
+{
+  "schema": "keldrin-watchdog/evidence@1",
+  "client": "vajra-keldrin-watchdog",
+  "source": "https://usekeldrin.co",
+  "observed_at": "2026-12-29T13:24:47.403Z",
+  "disclaimer": "Facts with evidence from keldrin. Not trading advice; PROOF_OK means documented checks passed at observation time, never that a trade is safe.",
+  "summary": {
+    "assets": 5,
+    "proof_ok": 0,
+    "pause_and_explain": 5
+  },
+  "results": [
+    {
+      "symbol": "NVDAc",
+      "name": "NVIDIA Corporation",
+      "contract": "0xb20000000000000000000078ee7ce2fE4908108C",
+      "verdict": "PAUSE_AND_EXPLAIN",
+      "status": "review_required",
+      "checks": "7/10 passed",
+      "flags": [
+        {
+          "name": "market_session",
+          "result": "review",
+          "code": "market_closed",
+          "evidence": {
+            "session": "pre",
+            "next_open": "2026-12-29T14:30:00.000Z"
+          }
+        }
+      ],
+      "nav": "142.42288695",
+      "nav_round": "36893488147419106092",
+      "staleness": "expected_closed",
+      "dex_vs_nav_pct": "unknown",
+      "next_corporate_action": "none_upcoming_reported",
+      "note": "Do not act without resolving or explicitly accepting each flag with its evidence. Unknown is not fine.",
+      "observed_at": "2026-12-29T13:24:43.407Z"
+    },
+    {
+      "symbol": "AAPLc",
+      "name": "Apple Inc.",
+      "contract": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+      "verdict": "PAUSE_AND_EXPLAIN",
+      "status": "review_required",
+      "checks": "7/10 passed",
+      "flags": [
+        {
+          "name": "market_session",
+          "result": "review",
+          "code": "market_closed",
+          "evidence": {
+            "session": "pre",
+            "next_open": "2026-12-29T14:30:00.000Z"
+          }
+        }
+      ],
+      "nav": "343.71490523",
+      "nav_round": "36893488147419104003",
+      "staleness": "expected_closed",
+      "dex_vs_nav_pct": "unknown",
+      "next_corporate_action": "none_upcoming_reported",
+      "note": "Do not act without resolving or explicitly accepting each flag with its evidence. Unknown is not fine.",
+      "observed_at": "2026-12-29T13:24:44.280Z"
+    },
+    {
+      "symbol": "MSFTc",
+      "name": "Microsoft Corporation",
+      "contract": "0xB200000000000000000000Ab99cFa739E253872B",
+      "verdict": "PAUSE_AND_EXPLAIN",
+      "status": "review_required",
+      "checks": "5/10 passed",
+      "flags": [
+        {
+          "name": "nav_freshness",
+          "result": "review",
+          "code": "nav_stale_extended_hours",
+          "evidence": {
+            "nav": "464.45601212",
+            "updated_at": "2026-12-28T14:34:58.000Z",
+            "age_s": 82187,
+            "extended_threshold_s": 68018,
+            "window_seconds_since_round": 82187
+          }
+        },
+        {
+          "name": "market_session",
+          "result": "review",
+          "code": "market_closed",
+          "evidence": {
+            "session": "pre",
+            "next_open": "2026-12-29T14:30:00.000Z"
+          }
+        },
+        {
+          "name": "corporate_action",
+          "result": "review",
+          "code": "corporate_action_announced_undated",
+          "evidence": {
+            "event_type": "dividend",
+            "expected_adjustment_date": null,
+            "per_share": null,
+            "sec_filing_url": null,
+            "status_description": "Announced, expected to apply on a date not yet known; not yet applied onchain."
+          }
+        }
+      ],
+      "nav": "464.45601212",
+      "nav_round": "36893488147419104357",
+      "staleness": "expected_closed",
+      "dex_vs_nav_pct": "unknown",
+      "next_corporate_action": "none_upcoming_reported",
+      "note": "Do not act without resolving or explicitly accepting each flag with its evidence. Unknown is not fine.",
+      "observed_at": "2026-12-29T13:24:45.274Z"
+    },
+    {
+      "symbol": "TSLAc",
+      "name": "Tesla Inc.",
+      "contract": "0xb2000000000000000000001e800a7f5189430cD0",
+      "verdict": "PAUSE_AND_EXPLAIN",
+      "status": "review_required",
+      "checks": "6/10 passed",
+      "flags": [
+        {
+          "name": "nav_freshness",
+          "result": "review",
+          "code": "nav_stale_extended_hours",
+          "evidence": {
+            "nav": "385.53549999",
+            "updated_at": "2026-12-28T20:55:25.000Z",
+            "age_s": 59361,
+            "extended_threshold_s": 44434,
+            "window_seconds_since_round": 59361
+          }
+        },
+        {
+          "name": "market_session",
+          "result": "review",
+          "code": "market_closed",
+          "evidence": {
+            "session": "pre",
+            "next_open": "2026-12-29T14:30:00.000Z"
+          }
+        }
+      ],
+      "nav": "385.53549999",
+      "nav_round": "36893488147419105434",
+      "staleness": "expected_closed",
+      "dex_vs_nav_pct": "unknown",
+      "next_corporate_action": "none_upcoming_reported",
+      "note": "Do not act without resolving or explicitly accepting each flag with its evidence. Unknown is not fine.",
+      "observed_at": "2026-12-29T13:24:46.206Z"
+    },
+    {
+      "symbol": "AMZNc",
+      "name": "Amazon.com Inc.",
+      "contract": "0xb200000000000000000000d9192b6B456483C2E8",
+      "verdict": "PAUSE_AND_EXPLAIN",
+      "status": "review_required",
+      "checks": "7/10 passed",
+      "flags": [
+        {
+          "name": "market_session",
+          "result": "review",
+          "code": "market_closed",
+          "evidence": {
+            "session": "pre",
+            "next_open": "2026-12-29T14:30:00.000Z"
+          }
+        }
+      ],
+      "nav": "273.0655",
+      "nav_round": "36893488147419104517",
+      "staleness": "expected_closed",
+      "dex_vs_nav_pct": "unknown",
+      "next_corporate_action": "none_upcoming_reported",
+      "note": "Do not act without resolving or explicitly accepting each flag with its evidence. Unknown is not fine.",
+      "observed_at": "2026-12-29T13:24:47.403Z"
+    }
+  ]
+}
